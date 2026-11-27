@@ -415,11 +415,10 @@ try {
         # Power mode only exists on the Balanced plan
         $bal = '381b4222-f694-41f0-9685-ff5bb260df2e'
         if (((powercfg /getactivescheme) | Out-String) -notmatch $bal) { powercfg /setactive $bal | Out-Null }
+        # API writes ActiveOverlayAc/DcPowerScheme itself; that key is SYSTEM-only,
+        # direct registry writes from admin are denied, so only read it to verify
         $rc  = [FixRoutine.PowrProf]::PowerSetActiveOverlayScheme($best)
-        # same values Settings > Power mode writes (AC = plugged in, DC = battery)
         $pk = 'HKLM:\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes'
-        Set-Reg $pk 'ActiveOverlayAcPowerScheme' $best.ToString() 'String'
-        Set-Reg $pk 'ActiveOverlayDcPowerScheme' $best.ToString() 'String'
         Start-Sleep -Milliseconds 500
         $cur = [guid]::Empty
         [void][FixRoutine.PowrProf]::PowerGetEffectiveOverlayScheme([ref]$cur)
