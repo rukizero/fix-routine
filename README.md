@@ -13,7 +13,7 @@ Routine maintenance script for office Windows PCs, run from a flashdrive.
 All changes are backed up to `C:\ProgramData\fix_routine\backup\` and logged.
 
 ## Use
-1. Copy `fix.exe` (and optionally `fix.ps1`, `fix.bat`) to a flashdrive folder.
+1. Copy `fix.exe` (and optionally `fix.ps1` as offline fallback) to a flashdrive folder.
 2. Right-click `fix.exe` > **Run as administrator** (double-click is blocked on some PCs).
 3. Logs are written to `logs\` next to `fix.exe`:
    `<PC>_<BIOS serial>.txt`, `_SUMMARY.txt`, `_PROBLEMS.txt`, `_LAUNCHER.txt`.
@@ -30,5 +30,5 @@ Protect the GitHub account (2FA) and review changes before pushing.
 ## Edit / build
 - Edit `fix.ps1` only (ASCII, PowerShell 5.1).
 - Build: `powershell -ExecutionPolicy Bypass -File _build\build.ps1 -Out E:\fix_DOL`
-  (uses `csc.exe` that ships with Windows; writes `fix.ps1`, `fix.bat`, `fix.exe`).
+  (uses `csc.exe` that ships with Windows; writes `fix.ps1`, `fix.exe`).
 - Test one fix: in an **already elevated** cmd, `set FIX_ONLY=3` (and `set FIX_SKIP=4a`), then run.

@@ -1,13 +1,14 @@
 ﻿# ============================================================
 # FIX_ROUTINE_SCRIPT  (marker checked by fix.exe before running a downloaded copy)
 #  fix.ps1 - routine fixes for DOL office PCs  (SOURCE - edit this file)
-#  Launch: right-click fix.bat (or fix.exe) > Run as administrator
-#  fix.bat runs this file; fix.exe has a copy embedded (rebuild with _build\build.ps1)
+#  Launch: right-click fix.exe > Run as administrator
+#  fix.exe downloads this file from GitHub each run (fallback: copy next to exe, then embedded)
 # ============================================================
+# BATDIR = folder of fix.exe (name kept for compatibility with built exe)
 if (-not $env:BATDIR -and $PSScriptRoot) { $env:BATDIR = "$PSScriptRoot\" }
 $__isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $__isAdmin) {
-    Write-Host 'NOT ADMIN: right-click fix.bat / fix.exe > Run as administrator' -ForegroundColor Red
+    Write-Host 'NOT ADMIN: right-click fix.exe > Run as administrator' -ForegroundColor Red
     Read-Host 'Press Enter to close' | Out-Null
     exit 1
 }
@@ -35,13 +36,13 @@ function Write-Log([string]$msg) {
     Add-Content -LiteralPath $logFile -Value $line -Encoding UTF8
 }
 
-Write-Log "===== fix.bat start ====="
+Write-Log "===== fix start ====="
 try {
     $cs  = Get-CimInstance Win32_ComputerSystem -ErrorAction Stop
     $os  = Get-CimInstance Win32_OperatingSystem -ErrorAction Stop
     $ip  = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } | ForEach-Object IPAddress) -join ','
     $mac = (Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object Status -eq 'Up' | ForEach-Object MacAddress) -join ','
-    $scriptSrc = if ($env:FIX_SOURCE) { $env:FIX_SOURCE } else { 'fix.bat/fix.ps1' }
+    $scriptSrc = if ($env:FIX_SOURCE) { $env:FIX_SOURCE } else { 'fix.ps1' }
     Write-Log "INFO script=$scriptSrc"
     Write-Log "INFO name=$($env:COMPUTERNAME) serial=$serial model=$($cs.Manufacturer) $($cs.Model) os=$($os.Caption) $($os.Version) user=$($cs.UserName) ip=$ip mac=$mac"
 } catch { Write-Log "INFO WARN: could not read machine info: $($_.Exception.Message)" }
@@ -456,7 +457,7 @@ try {
 # ------------------------------------------------------------
 
 $result = if ($issues.Count) { "PROBLEMS $($issues.Count)" } else { 'OK' }
-Write-Log "===== fix.bat end: $result ====="
+Write-Log "===== fix end: $result ====="
 
 # copy logs next to the bat (USB / share):
 #   logs\<PC>_<serial>.txt  full history of that PC

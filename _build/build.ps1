@@ -1,4 +1,4 @@
-# Build + deploy: fix.ps1 (source) -> <Out>\fix.ps1, fix.bat, fix.exe
+# Build + deploy: fix.ps1 (source) -> <Out>\fix.ps1, fix.exe
 # Run: powershell -ExecutionPolicy Bypass -File build.ps1 [-Out E:\fix_DOL]
 param([string]$Out = 'E:\fix_DOL')
 $ErrorActionPreference = 'Stop'
@@ -17,10 +17,6 @@ New-Item -ItemType Directory -Force -Path $Out | Out-Null
 # fix.ps1 copy
 Copy-Item -LiteralPath $src -Destination (Join-Path $Out 'fix.ps1') -Force
 
-# fix.bat with CRLF line endings (cmd misreads LF-only files)
-$bat = [IO.File]::ReadAllText((Join-Path $build 'fix.bat.template')) -replace "`r`n", "`n" -replace "`n", "`r`n"
-[IO.File]::WriteAllText((Join-Path $Out 'fix.bat'), $bat, (New-Object Text.ASCIIEncoding))
-
 # self-update URL (raw GitHub link to fix.ps1), from _build\update_url.txt
 $urlFile = Join-Path $build 'update_url.txt'
 $url = if (Test-Path $urlFile) { (Get-Content $urlFile -TotalCount 1).Trim() } else { '' }
@@ -36,4 +32,4 @@ $csc = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
     (Join-Path $build 'FixLauncher.cs') $cfg
 if ($LASTEXITCODE -ne 0) { throw "csc failed ($LASTEXITCODE)" }
 Remove-Item $cfg -Force
-Write-Host "Built to $Out : fix.ps1, fix.bat, fix.exe (update url: $(if ($url) { $url } else { 'none' }))" -ForegroundColor Green
+Write-Host "Built to $Out : fix.ps1, fix.exe (update url: $(if ($url) { $url } else { 'none' }))" -ForegroundColor Green

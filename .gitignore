@@ -5,5 +5,4 @@
 # run output / build output
 logs/
 fix.exe
-fix.bat
 *.log
