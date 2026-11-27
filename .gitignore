@@ -1,0 +1,9 @@
+# local notes (machine names, serials, IPs) - keep off GitHub
+*.md
+!README.md
+
+# run output / build output
+logs/
+fix.exe
+fix.bat
+*.log
